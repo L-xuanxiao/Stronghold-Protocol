@@ -293,7 +293,8 @@ try {
     verified: [keepData ? 'retained-data offline upgrade without external network' : 'fresh offline launch without external network', 'bundled resources', 'visible game UI', 'nickname and lobby interaction',
       'WebView WebSocket connection', 'Activity destruction and recreation', 'same Node process', 'nickname retention',
       ...(regulationUpdate ? ['offline release notes for the running version', 'solo season with fast mode and 20 difficulty levels'] : []),
-      ...(tabbedLobby ? ['official default version', 'personal and joint simulation tabs', 'alliance create/join entry'] : []),
+      ...(tabbedLobby && !keepData ? ['official default version'] : []),
+      ...(tabbedLobby ? ['personal and joint simulation tabs', 'alliance create/join entry'] : []),
       ...(settings ? ['saved game settings retention'] : [])] }, null, 2));
   console.log(`Android smoke passed, page size=${pages}`);
 } finally {
