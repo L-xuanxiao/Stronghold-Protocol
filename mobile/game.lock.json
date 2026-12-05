@@ -1,12 +1,12 @@
 {
   "schema": 1,
   "repository": "sganggs/Stronghold-Protocol",
-  "tag": "v0.4.0",
-  "commit": "b6d8b2ef46ed2da69585ea437c627c5fc2b4145e",
-  "version": "0.4.0",
+  "tag": "v0.4.2",
+  "commit": "41776f6cc7b644a809ea5133502fdd92b9baf5cc",
+  "version": "0.4.2",
   "assetArchive": {
-    "url": "https://github.com/sganggs/Stronghold-Protocol/releases/download/v0.4.0/Stronghold-Protocol-v0.4.0.zip",
-    "sha256": "aded7ef95d8494e377154a4e0db55cb317866518497ff3cab2d8b280e63a0b45",
-    "size": 1145084137
+    "url": "https://github.com/sganggs/Stronghold-Protocol/releases/download/v0.4.2/Stronghold-Protocol-v0.4.2.zip",
+    "sha256": "05266fd656c7b1fe8f43faddf60480293d34e170576b3deb87faf447a4f4def3",
+    "size": 1199194087
   }
 }
