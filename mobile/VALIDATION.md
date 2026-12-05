@@ -1,18 +1,19 @@
 # Android 验证与发布记录
 
-## 2026-12-05：v0.4.2 第三期下半验证
+## 2026-12-05：v0.4.2 第三期下半验证与正式发布
 
 本轮从 Android v0.4.0 跟进作者 v0.4.1 和 v0.4.2。锁定 `v0.4.2 / 41776f6cc7b644a809ea5133502fdd92b9baf5cc`，官方完整包 1199194087 bytes，SHA256 为 `05266fd656c7b1fe8f43faddf60480293d34e170576b3deb87faf447a4f4def3`。
 
 - **门禁根因与修复**：上游规程大厅按个人/联合页签显示入口，旧规则要求独立/同盟同时出现；首轮 [47480891348](https://github.com/L-xuanxiao/Stronghold-Protocol/actions/runs/47480891348) 实际服务就绪且进入第三期下半，报 `visible game DOM was not ready: lobby`。另有测试脚本仅对 0.4.0 关闭更新说明，以及手动打开与自动弹窗并发的问题。修复提交 `c0ade4534`、`ca3768724`、`10c500b0d` 验证当前版本说明、两个页签及入口，并根据阅读标记等待自动弹窗或手动打开。大厅被说明遮挡时必须失败。
 - **负向对照**：新增页签和弹窗回归在修复前分别失败；当前规则拒绝中间候选 [47481392355](https://github.com/L-xuanxiao/Stronghold-Protocol/actions/runs/47481392355) 实际被遮挡的大厅。该候选仅保留诊断，不发布。两轮独立只读审阅覆盖运行依赖、资源裁剪边界、真实选择器及弹窗竞态。
 - **最终候选**：[47482627964](https://github.com/L-xuanxiao/Stronghold-Protocol/actions/runs/47482627964) 全部通过，源码为 `10c500b0d`，实际锁文件由机器人 `870abdaaf` 写回。`android-v0.4.2-100087` 草稿含 12 个附件。
-- **构建与资源**：ARM64 Release / x86_64 Debug 构建通过，Android 单元测试 18/18，lint 0 错误、5 警告。离线游戏 40,774 个文件 / 1749300129 bytes，40,214 项素材引用无缺失。当前本地移动测试 34 通过、1 因无 Bash 跳过。上游版本配置/更新日志/规程数据专项测试 20 通过、1 因缺官方活动表跳过，部分场景检查因没有本机官方数据缓存未执行实际对照；官方大厅组件测试 11/11。
+- **构建与资源**：ARM64 Release / x86_64 Debug 构建通过，Android 单元测试 18/18，lint 0 错误、5 警告。离线游戏 40,774 个文件 / 1749300129 bytes，40,214 项素材引用无缺失。云端移动测试 35/35，本地 34 通过、1 因无 Bash 跳过。上游版本配置/更新日志/规程数据专项测试 20 通过、1 因缺官方活动表跳过，部分场景检查因没有本机官方数据缓存未执行实际对照；官方大厅组件测试 11/11。
 - **16 KB 断网模拟器**：API 36、16 KB 页、8 GiB 内存。清数据断网首启至关闭更新说明并进入大厅 37.371 秒。六个大厅检查点的实际 DOM 均无更新说明遮挡。默认版本为 `act3autochess@V3_1_1`，个人/联合页签、极速模拟单项、20 个规程等级、创建/加入同盟入口通过。WebSocket、Activity 销毁重建、昵称保留及同一 Node 服务进程通过。
-- **签名与摘要**：原包名及长期签名一致，ZIP 16 KB 对齐通过。APK 1231636150 bytes，SHA256 为 `c56c9d44c36f10ea4c1b90a97cffb21df3e90af31fed754ea94adb13784855cf`，与候选附件摘要一致。正式发布门禁和公开状态待回填。
+- **签名与摘要**：原包名及长期签名一致，ZIP 16 KB 对齐通过。APK 1231636150 bytes，SHA256 为 `c56c9d44c36f10ea4c1b90a97cffb21df3e90af31fed754ea94adb13784855cf`，与候选附件摘要一致。
+- **正式发布**：[门禁 47483769290](https://github.com/L-xuanxiao/Stronghold-Protocol/actions/runs/47483769290) 实际重新校验同一 APK 的签名、包名、版本和摘要。北京时间 13:26:45，[Android v0.4.2](https://github.com/L-xuanxiao/Stronghold-Protocol/releases/tag/android-v0.4.2-100087) 成为 latest，公开唯一 APK 大小与 SHA256 等于候选；完整 Release 正文等于 `RELEASE-NOTES.md`。源码标签 `91d5ccf72` 含真实 v0.4.2 / 100087 锁文件。`inputs-android-v0.4.2-100087` 草稿保留全部 12 个原附件，名称、大小和摘要均一致。旧正式 v0.4.0 保留。
 - **未验证**：完整对局、历史版本玩法、主题/特效实际渲染、插件功能及跨升级保留、正式签名真机覆盖升级、双设备联机、Doze、网络切换、API 24 和低内存设备。本轮未操作真机，未运行上游全量测试。作者仍将单人规程等级 15–20 的普通敌人强度标为推定值。
 
-证据位于忽略目录 `mobile/build/qa/update-20261205/`，首轮失败见 `failed-cloud/`，中间候选见 `cloud/`，最终验收见 `final-cloud/`、`final-lock/`、`final-candidate/` 和 `final-candidate-api.json`。最终六个大厅状态、极速/20 等级、同盟入口及默认版本另以断言逐项复核。
+证据位于忽略目录 `mobile/build/qa/update-20261205/`，首轮失败见 `failed-cloud/`，中间候选见 `cloud/`，最终验收见 `final-cloud/`、`final-lock/`、`final-candidate/` 和 `final-candidate-api.json`。最终六个大厅状态、极速/20 等级、同盟入口及默认版本另以断言逐项复核。发布证据见 `published.json`、`inputs-backup.json` 和 `47483769290-publish.log`，最终构建日志为 `47482627964-build.log`。
 
 ## 2026-11-17：v0.4.0 规程验证与正式发布
 
@@ -27,7 +28,7 @@
 
 云端报告及候选元数据保存在忽略目录 `mobile/build/qa/update-20261117/`。模拟器证据包括 `release-notes.json`、`regulation-solo.json` 和 `smoke.json`。
 
-当前[正式 Release](https://github.com/L-xuanxiao/Stronghold-Protocol/releases/tag/android-v0.3.3-100046)为 v0.3.3，内部 versionCode=100046、安装界面 versionName=0.3.3；仅上传 `Stronghold-Protocol-0.3.3-arm64-v8a.apk`，前一稳定 v0.3.1 及更早版本继续保留。包名 `io.github.strongholdprotocol.mobile`，长期签名证书指纹见 `signing.json`。手机实际测试的首版为 v0.1.2 / `9d404199df76f862eff7385b82f952ab0498f4c5`、code1；用户于 2026-10-04 终止剩余真机测试，本任务未继续向手机安装新包或执行真机测试。
+2026-10-25 的[正式 Release](https://github.com/L-xuanxiao/Stronghold-Protocol/releases/tag/android-v0.3.3-100046)为 v0.3.3，内部 versionCode=100046、安装界面 versionName=0.3.3；仅上传 `Stronghold-Protocol-0.3.3-arm64-v8a.apk`，前一稳定 v0.3.1 及更早版本继续保留。包名 `io.github.strongholdprotocol.mobile`，长期签名证书指纹见 `signing.json`。手机实际测试的首版为 v0.1.2 / `9d404199df76f862eff7385b82f952ab0498f4c5`、code1；用户于 2026-10-04 终止剩余真机测试，本任务未继续向手机安装新包或执行真机测试。
 
 ## 2026-10-25：v0.3.3 大厅门禁修复与发布
 
