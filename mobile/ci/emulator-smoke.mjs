@@ -199,7 +199,9 @@ try {
   const [gameMajor, gameMinor] = lock.version.split('.').map(Number);
   const regulationUpdate = gameMajor > 0 || gameMinor >= 4;
   if (regulationUpdate) {
-    await webView.evaluate('document.querySelector(".release-notes-entry").click()');
+    // 首次阅读等待自动弹窗；重复点击会再发起请求，关闭后仍可能被请求结果重新打开。
+    const releaseSeen = await webView.evaluate(`localStorage.getItem('sp.pref.release-seen.' + ${JSON.stringify(lock.version)}) === '1'`);
+    if (releaseSeen) await webView.evaluate('document.querySelector(".release-notes-entry").click()');
     await waitDom('release-notes', state => state.releaseNotes?.length > 0 && state.releaseHeading?.includes(lock.version));
     await webView.evaluate('[...document.querySelectorAll(".release-notes button")].find(button=>button.innerText.trim()==="关闭").click()');
     await waitDom('release-notes-closed', state => !state.releaseNotes);
