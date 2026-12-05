@@ -118,7 +118,9 @@ async function waitDom(name, matches) {
       route:selectRoute(store.get()),playerName:store.get().me?.name,
       inputs:[...document.querySelectorAll("input")].map(i=>({value:i.value,type:i.type})),
       releaseNotes:document.querySelector(".release-notes-body")?.innerText,
-      enabledLevels:document.querySelectorAll(".ladder__cell:not(:disabled)").length
+      releaseHeading:document.querySelector(".release-notes .modal__head")?.innerText,
+      simulation:document.querySelector(".reg-switch [aria-checked=true]")?.dataset.sim,
+      enabledLevels:document.querySelectorAll(".ladder__cell:not(:disabled), .rp-row:not(:disabled)").length
     }))`);
     if (state.visible && matches(state)) {
       await fs.writeFile(path.join(output, `${name}.json`), JSON.stringify(state, null, 2));
@@ -193,11 +195,12 @@ try {
   webView = await connectWebView();
   await waitDom('title', state => state.text.includes('STRONGHOLD PROTOCOL') && state.text.includes('博士代号') && state.text.includes('已连接服务器')
     && state.inputs.some(input => input.type === 'text'));
-  // 0.4.0 首启会弹出更新说明，必须确认正文离线可读并关闭，再操作标题页。
-  const regulationUpdate = lock.version === '0.4.0';
+  // 0.4 起首启会弹出更新说明，后续版本同样必须验证并关闭。
+  const [gameMajor, gameMinor] = lock.version.split('.').map(Number);
+  const regulationUpdate = gameMajor > 0 || gameMinor >= 4;
   if (regulationUpdate) {
     await webView.evaluate('document.querySelector(".release-notes-entry").click()');
-    await waitDom('release-notes', state => state.releaseNotes?.includes('卫戍协议·规程·序列Ⅰ'));
+    await waitDom('release-notes', state => state.releaseNotes?.length > 0 && state.releaseHeading?.includes(lock.version));
     await webView.evaluate('[...document.querySelectorAll(".release-notes button")].find(button=>button.innerText.trim()==="关闭").click()');
     await waitDom('release-notes-closed', state => !state.releaseNotes);
   }
@@ -211,10 +214,33 @@ try {
   await webView.evaluate('[...document.querySelectorAll("button")].find(button=>button.innerText.trim()==="开始"&&!button.disabled).click()');
   await waitDom('lobby', isLobby);
   const launchToLobbyMs = Math.round(performance.now() - launchStarted);
+  let tabbedLobby = false;
   if (regulationUpdate) {
+    tabbedLobby = await webView.evaluate('Boolean(document.querySelector(".reg-switch"))');
+    if (tabbedLobby) {
+      const version = await webView.evaluate(`Promise.all([import('/js/store.js'), import('/js/versions.js'), import('/shared/versions.js')])
+        .then(([{store}, {lobbyVersion}, {LOBBY_DEFAULT_VERSION}])=>({selected:lobbyVersion(store.get()),expected:LOBBY_DEFAULT_VERSION}))`);
+      await fs.writeFile(path.join(output, 'lobby-version.json'), JSON.stringify(version, null, 2));
+      if (!keepData && version.selected !== version.expected) throw new Error('fresh lobby did not select the official default version');
+      await webView.evaluate('document.querySelector(".reg-switch [data-sim=solo]").click()');
+      await waitDom('lobby-solo', state => isLobby(state) && state.simulation === 'solo');
+      await webView.evaluate('document.querySelector("button[data-slab=fast]").click()');
+      await waitDom('regulation-fast', state => state.enabledLevels === 1 && state.text.includes('极速模拟'));
+      await webView.evaluate('document.querySelector(".proto__back").click()');
+      await waitDom('lobby-after-fast', isLobby);
+    }
     await webView.evaluate('document.querySelector("button[data-mode=solo]").click()');
-    await waitDom('regulation-solo', state => state.enabledLevels === 20 && state.text.includes('极速模拟'));
+    await waitDom('regulation-solo', state => state.enabledLevels === 20 && state.text.includes(tabbedLobby ? '规程等级' : '极速模拟'));
     await webView.evaluate('document.querySelector(".proto__back").click()');
+    await waitDom('lobby-after-solo', isLobby);
+    if (tabbedLobby) {
+      await webView.evaluate('document.querySelector(".reg-switch [data-sim=coop]").click()');
+      await waitDom('lobby-coop', state => isLobby(state) && state.simulation === 'coop');
+      await webView.evaluate('document.querySelector("button[data-mode=coop]").click()');
+      await waitDom('regulation-alliance', state => state.text.includes('创建同盟') && state.text.includes('加入同盟'));
+      await webView.evaluate('document.querySelector(".ally__back").click()');
+      await waitDom('lobby-after-alliance', isLobby);
+    }
   }
   let settings;
   if (seedSettings || keepData) {
@@ -266,7 +292,8 @@ try {
   await fs.writeFile(path.join(output, 'smoke.json'), JSON.stringify({ launchToLobbyMs, keepData, settings, bundle, health: again, apiLevel: sdk, pageSize: pages, activity, before, after,
     verified: [keepData ? 'retained-data offline upgrade without external network' : 'fresh offline launch without external network', 'bundled resources', 'visible game UI', 'nickname and lobby interaction',
       'WebView WebSocket connection', 'Activity destruction and recreation', 'same Node process', 'nickname retention',
-      ...(regulationUpdate ? ['v0.4.0 offline release notes', 'default solo season with fast mode and 20 difficulty levels'] : []),
+      ...(regulationUpdate ? ['offline release notes for the running version', 'solo season with fast mode and 20 difficulty levels'] : []),
+      ...(tabbedLobby ? ['official default version', 'personal and joint simulation tabs', 'alliance create/join entry'] : []),
       ...(settings ? ['saved game settings retention'] : [])] }, null, 2));
   console.log(`Android smoke passed, page size=${pages}`);
 } finally {
